@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SplashIntro } from '@/components/SplashIntro';
+import * as Updates from 'expo-updates';
 
 function RootGuard() {
   const { user, loading, chamberSlug } = useAuth();
@@ -47,7 +48,27 @@ function RootGuard() {
   );
 }
 
+/**
+ * Atualização aplicada já na abertura: baixa e recarrega o app sozinho, em vez de esperar a
+ * próxima vez que for aberto. Só nos primeiros 15 s (abertura/splash), nunca no meio de uma votação.
+ */
+function useApplyUpdateOnLaunch() {
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+    const startedAt = Date.now();
+    (async () => {
+      try {
+        const check = await Updates.checkForUpdateAsync();
+        if (!check.isAvailable) return;
+        const fetched = await Updates.fetchUpdateAsync();
+        if (fetched.isNew && Date.now() - startedAt < 15_000) await Updates.reloadAsync();
+      } catch { /* sem rede: segue com a versão atual e tenta na próxima abertura */ }
+    })();
+  }, []);
+}
+
 export default function RootLayout() {
+  useApplyUpdateOnLaunch();
   return (
     <AuthProvider>
       <ThemeProvider>

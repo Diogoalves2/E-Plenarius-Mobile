@@ -78,6 +78,8 @@ export default function HomeScreen() {
     return r;
   }, [CARDS]);
 
+  // Tema claro institucional: partido/cargo em azul-marinho (no escuro, o âmbar de sempre)
+  const ACC = isDark ? C.warning : '#24457A';
   const s = useMemo(() => StyleSheet.create({
     root: { flex: 1, backgroundColor: C.bg },
     landscapeContainer: { flex: 1, flexDirection: 'row' },
@@ -153,12 +155,12 @@ export default function HomeScreen() {
     phoneHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     phoneName: { color: C.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
     phoneMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    phoneParty: { color: C.warning, fontSize: 13, fontWeight: '700' },
+    phoneParty: { color: ACC, fontSize: 13, fontWeight: '700' },
     phoneRoleBadge: {
-      backgroundColor: C.warning + '20', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2,
-      borderWidth: 1, borderColor: C.warning + '40',
+      backgroundColor: ACC + '20', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2,
+      borderWidth: 1, borderColor: ACC + '40',
     },
-    phoneRoleText: { color: C.warning, fontSize: 11, fontWeight: '700' },
+    phoneRoleText: { color: ACC, fontSize: 11, fontWeight: '700' },
     phoneStatusRow: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
     phoneStatusPill: {
       flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -185,7 +187,7 @@ export default function HomeScreen() {
       backgroundColor: C.primary + '20',
     },
     phoneTopChamberName: { color: C.text, fontSize: 18, fontWeight: '800', flex: 1, textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 22 },
-  }), [C]);
+  }), [C, isDark]);
 
   useEffect(() => {
     if (!user?.chamberId) return;
