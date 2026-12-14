@@ -23,6 +23,7 @@ interface Vereador {
 interface ChamberInfo {
   id: string;
   name: string;
+  subtitle?: string | null;
   city: string;
   state: string;
   logoUrl: string | null;
@@ -165,6 +166,7 @@ export default function LoginGridScreen() {
                 </View>
               )}
               <Text style={[s.chamberName, isPhone && { fontSize: 24, lineHeight: 28 }]} numberOfLines={2}>{chamber?.name ?? 'E-Plenarius'}</Text>
+              {!!chamber?.subtitle && <Text style={[s.chamberSubtitle, isPhone && { fontSize: 15 }]} numberOfLines={1}>{chamber.subtitle}</Text>}
             </View>
 
             {/* Vereador info */}
@@ -236,6 +238,7 @@ export default function LoginGridScreen() {
           <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={s.gridChamberLogo} resizeMode="contain" />
         ) : null}
         <Text style={s.gridChamberName} numberOfLines={2}>{chamber?.name ?? '…'}</Text>
+        {!!chamber?.subtitle && <Text style={s.chamberSubtitle} numberOfLines={1}>{chamber.subtitle}</Text>}
         <Text style={s.gridSub}>Toque na sua foto para entrar</Text>
       </View>
 
@@ -376,6 +379,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   gridChamberLogo: { width: 72, height: 72, marginBottom: 12 },
+  chamberSubtitle: { color: C.textMuted, fontSize: 18, fontWeight: '600', textAlign: 'center', marginTop: 4 },
   gridChamberName: { color: C.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.7, textAlign: 'center', lineHeight: 38 },
   gridSub: { color: C.textMuted, fontSize: 15, marginTop: 12, textAlign: 'center' },
 

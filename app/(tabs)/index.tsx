@@ -10,6 +10,7 @@ import { useActiveSession } from '@/hooks/useActiveSession';
 import { useVotingSocket } from '@/hooks/useVotingSocket';
 import { useServerOnline } from '@/hooks/useServerOnline';
 import { useTheme } from '@/contexts/ThemeContext';
+import { LIGHT_CARD_COLORS } from '@/lib/cardColors';
 import { apiFetch, API_URL } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 
@@ -21,7 +22,7 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 interface Chamber {
-  id: string; name: string; city: string; logoUrl: string | null;
+  id: string; name: string; subtitle?: string | null; city: string; logoUrl: string | null;
   bienioInicio: number | null; bienioFim: number | null; anoBienio: number | null;
 }
 
@@ -69,7 +70,7 @@ export default function HomeScreen() {
     { route: 'presenca',   emoji: '✅', title: 'Presença',              desc: 'Confirme sua presença',          color: C.success },
     { route: 'regimento',  emoji: '📜', title: 'Regimento Interno',     desc: 'Consulte o regimento da câmara', color: '#EC4899' },
     { route: 'perfil',     emoji: '👤', title: 'Perfil do Parlamentar', desc: 'Seus dados e senha',             color: '#6366F1' },
-  ].map(c => (isDark ? c : { ...c, color: '#24457A' })), [C, isDark]);
+  ].map((c, i) => (isDark ? c : { ...c, color: LIGHT_CARD_COLORS[i % LIGHT_CARD_COLORS.length] })), [C, isDark]);
 
   /* Divide CARDS em linhas de COLS */
   const ROWS = useMemo(() => {
@@ -110,7 +111,8 @@ export default function HomeScreen() {
     },
     chamberLogoImg: { width: 40, height: 40, borderRadius: 8, flexShrink: 0 },
     chamberLogoStar: { fontSize: 20, color: C.success },
-    chamberName: { color: C.text, fontSize: 15, fontWeight: '700', flex: 1, lineHeight: 20, textTransform: 'uppercase' },
+    chamberName: { color: C.text, fontSize: 15, fontWeight: '700', lineHeight: 20, textTransform: 'uppercase' },
+    chamberSubtitle: { color: C.textMuted, fontSize: 13, fontWeight: '600', lineHeight: 17, marginTop: 1 },
     sessionFullTitle: { color: C.success, fontSize: isPhone ? 12 : 15, fontWeight: '600', lineHeight: isPhone ? 17 : 21, textTransform: 'uppercase' },
     sessionStatus: {
       flexDirection: 'row', alignItems: 'center', gap: 8,
@@ -186,7 +188,7 @@ export default function HomeScreen() {
       alignItems: 'center', justifyContent: 'center',
       backgroundColor: C.primary + '20',
     },
-    phoneTopChamberName: { color: C.text, fontSize: 18, fontWeight: '800', flex: 1, textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 22 },
+    phoneTopChamberName: { color: C.text, fontSize: 18, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 22 },
   }), [C, isDark]);
 
   useEffect(() => {
@@ -223,7 +225,10 @@ export default function HomeScreen() {
         ) : (
           <View style={s.chamberLogo}><Text style={s.chamberLogoStar}>⚖</Text></View>
         )}
-        <Text style={s.chamberName} numberOfLines={2}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={s.chamberName} numberOfLines={2}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+          {!!chamber?.subtitle && <Text style={s.chamberSubtitle} numberOfLines={1}>{chamber.subtitle}</Text>}
+        </View>
       </View>
       <Text style={s.sessionFullTitle}>{sessionTitle(session.number, session.type, chamber)}</Text>
     </View>
@@ -330,21 +335,23 @@ export default function HomeScreen() {
             return (
               <TouchableOpacity
                 key={card.route}
-                style={[s.card, { borderColor: isLive ? card.color + '70' : C.border }]}
+                style={[s.card, isDark
+                  ? { borderColor: isLive ? card.color + '70' : C.border }
+                  : { backgroundColor: card.color, borderColor: isLive ? '#FACC15' : card.color, borderWidth: isLive ? 3 : 1 }]}
                 onPress={() => go(card.route)}
                 activeOpacity={0.75}
               >
                 {isLive && (
-                  <View style={[s.liveBadge, { backgroundColor: card.color }]}>
-                    <Text style={s.liveText}>AO VIVO</Text>
+                  <View style={[s.liveBadge, { backgroundColor: isDark ? card.color : '#FACC15' }]}>
+                    <Text style={[s.liveText, !isDark && { color: '#111827' }]}>AO VIVO</Text>
                   </View>
                 )}
-                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : '#E6ECF5' }]}>
+                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : 'rgba(255,255,255,0.10)' }]}>
                   <Text style={s.cardEmoji}>{card.emoji}</Text>
                 </View>
                 <View style={s.cardBody}>
                   <Text
-                    style={[s.cardTitle, { color: isLive ? card.color : C.text }]}
+                    style={[s.cardTitle, { color: !isDark ? '#FFFFFF' : isLive ? card.color : C.text }]}
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.55}
@@ -386,7 +393,10 @@ export default function HomeScreen() {
             ) : (
               <View style={s.phoneTopLogoFallback}><Text style={{ fontSize: 20 }}>⚖</Text></View>
             )}
-            <Text style={s.phoneTopChamberName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.65}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={s.phoneTopChamberName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.65}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+              {!!chamber?.subtitle && <Text style={s.chamberSubtitle} numberOfLines={1}>{chamber.subtitle}</Text>}
+            </View>
           </View>
           {userCard}
           <View style={s.divider} />

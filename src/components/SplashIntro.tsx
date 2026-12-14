@@ -10,6 +10,7 @@ const MIN_TOTAL_MS = 1800;
 interface ChamberInfo {
   id: string;
   name: string;
+  subtitle?: string | null;
   city: string;
   state: string;
   logoUrl: string | null;
@@ -91,6 +92,7 @@ export function SplashIntro({ onFinish }: Props) {
 
       <Animated.View style={{ opacity: nameOpacity, transform: [{ translateY: nameY }] }}>
         <Text style={s.title}>{chamber?.name ?? 'E-Plenarius'}</Text>
+        {!!chamber?.subtitle && <Text style={[s.location, { fontWeight: '600', marginTop: 2 }]}>{chamber.subtitle}</Text>}
         {chamber && (
           <Text style={s.location}>{chamber.city} · {chamber.state}</Text>
         )}
