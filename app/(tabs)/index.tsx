@@ -10,7 +10,7 @@ import { useActiveSession } from '@/hooks/useActiveSession';
 import { useVotingSocket } from '@/hooks/useVotingSocket';
 import { useServerOnline } from '@/hooks/useServerOnline';
 import { useTheme } from '@/contexts/ThemeContext';
-import { LIGHT_CARD_COLORS } from '@/lib/cardColors';
+import { LIGHT_CARD } from '@/lib/cardColors';
 import { apiFetch, API_URL } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 
@@ -70,7 +70,7 @@ export default function HomeScreen() {
     { route: 'presenca',   emoji: '✅', title: 'Presença',              desc: 'Confirme sua presença',          color: C.success },
     { route: 'regimento',  emoji: '📜', title: 'Regimento Interno',     desc: 'Consulte o regimento da câmara', color: '#EC4899' },
     { route: 'perfil',     emoji: '👤', title: 'Perfil do Parlamentar', desc: 'Seus dados e senha',             color: '#6366F1' },
-  ].map((c, i) => (isDark ? c : { ...c, color: LIGHT_CARD_COLORS[i % LIGHT_CARD_COLORS.length] })), [C, isDark]);
+  ].map(c => (isDark ? c : { ...c, color: LIGHT_CARD.navy })), [C, isDark]);
 
   /* Divide CARDS em linhas de COLS */
   const ROWS = useMemo(() => {
@@ -141,6 +141,11 @@ export default function HomeScreen() {
     },
     cardIconWrap: { flex: 1.4, alignItems: 'center', justifyContent: 'center', minHeight: isPhone ? 60 : 80 },
     cardEmoji: { fontSize: isPhone ? 40 : 56 },
+    cardIconCircle: {
+      width: isPhone ? 64 : 92, height: isPhone ? 64 : 92, borderRadius: 999,
+      backgroundColor: LIGHT_CARD.navy, alignItems: 'center', justifyContent: 'center',
+    },
+    cardEmojiLight: { fontSize: isPhone ? 30 : 44 },
     cardBody: {
       flex: 1, paddingHorizontal: 8, paddingVertical: isPhone ? 10 : 16,
       alignItems: 'center', justifyContent: 'center',
@@ -337,21 +342,24 @@ export default function HomeScreen() {
                 key={card.route}
                 style={[s.card, isDark
                   ? { borderColor: isLive ? card.color + '70' : C.border }
-                  : { backgroundColor: card.color, borderColor: isLive ? '#FACC15' : card.color, borderWidth: isLive ? 3 : 1 }]}
+                  : { backgroundColor: LIGHT_CARD.bg, borderColor: isLive ? LIGHT_CARD.navy : LIGHT_CARD.border, borderWidth: isLive ? 3 : 1.5,
+                      shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }]}
                 onPress={() => go(card.route)}
                 activeOpacity={0.75}
               >
                 {isLive && (
-                  <View style={[s.liveBadge, { backgroundColor: isDark ? card.color : '#FACC15' }]}>
-                    <Text style={[s.liveText, !isDark && { color: '#111827' }]}>AO VIVO</Text>
+                  <View style={[s.liveBadge, { backgroundColor: isDark ? card.color : '#DC2626' }]}>
+                    <Text style={s.liveText}>AO VIVO</Text>
                   </View>
                 )}
-                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : 'rgba(255,255,255,0.10)' }]}>
-                  <Text style={s.cardEmoji}>{card.emoji}</Text>
+                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : 'transparent' }]}>
+                  {isDark ? <Text style={s.cardEmoji}>{card.emoji}</Text> : (
+                    <View style={s.cardIconCircle}><Text style={s.cardEmojiLight}>{card.emoji}</Text></View>
+                  )}
                 </View>
                 <View style={s.cardBody}>
                   <Text
-                    style={[s.cardTitle, { color: !isDark ? '#FFFFFF' : isLive ? card.color : C.text }]}
+                    style={[s.cardTitle, { color: !isDark ? LIGHT_CARD.navy : isLive ? card.color : C.text }]}
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.55}

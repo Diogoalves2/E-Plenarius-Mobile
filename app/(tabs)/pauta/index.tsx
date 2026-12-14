@@ -26,6 +26,12 @@ interface AgendaItem {
   pdfUrl?: string | null;
 }
 
+function chunk<T>(arr: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+}
+
 export default function PautaScreen() {
   const router = useRouter();
   const { colors: C } = useTheme();
@@ -120,8 +126,10 @@ export default function PautaScreen() {
     itemType:   { color: C.textMuted, fontSize: 18, marginTop: 2 },
     statusBadge: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
     statusText: { fontSize: 18, fontWeight: '700' },
-    itemTitle: { color: C.text, fontSize: 32, fontWeight: '700', lineHeight: 40, letterSpacing: -0.3 },
-    itemDesc:  { color: C.textMuted, fontSize: 18, lineHeight: 26 },
+    itemTitle: { color: C.text, fontSize: isPhone ? 24 : 26, fontWeight: '700', lineHeight: isPhone ? 30 : 33, letterSpacing: -0.3 },
+    pairRow: { flexDirection: 'row', gap: 14, alignItems: 'stretch' },
+    cardActions: { marginTop: 'auto', gap: 10 },
+    itemDesc:  { color: C.textMuted, fontSize: 17, lineHeight: 24 },
     itemAuthor:{ color: C.textMuted, fontSize: 20 },
     metaRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
     metaTag: {
@@ -191,7 +199,10 @@ export default function PautaScreen() {
           {canPresent && (
             <Text style={s.hint}>📺 Toque em um projeto para exibi-lo no telão para leitura.</Text>
           )}
-          {items.sort((a, b) => a.orderIndex - b.orderIndex).map((item, i) => {
+          {chunk([...items].sort((a, b) => a.orderIndex - b.orderIndex), isPhone ? 1 : 2).map((pair, ri) => (
+          <View key={ri} style={s.pairRow}>
+          {pair.map((item, j) => {
+            const i = ri * (isPhone ? 1 : 2) + j;
             const color = STATUS_COLOR[item.status] ?? C.textMuted;
             const onTelao = presentedId === item.id;
             return (
@@ -200,7 +211,7 @@ export default function PautaScreen() {
                 activeOpacity={canPresent ? 0.85 : 1}
                 disabled={!canPresent}
                 onPress={() => showOnTelao(item)}
-                style={[s.card, onTelao && { borderColor: C.primary, borderWidth: 2 }]}
+                style={[s.card, { flex: 1 }, onTelao && { borderColor: C.primary, borderWidth: 2 }]}
               >
                 {onTelao && (
                   <View style={s.onTelao}><Text style={s.onTelaoText}>📺  NO TELÃO</Text></View>
@@ -218,7 +229,7 @@ export default function PautaScreen() {
                   </View>
                 </View>
                 <Text style={s.itemTitle}>{item.title}</Text>
-                {item.description ? <Text style={s.itemDesc}>{item.description}</Text> : null}
+                {item.description ? <Text style={s.itemDesc} numberOfLines={isPhone ? undefined : 4}>{item.description}</Text> : null}
                 <Text style={s.itemAuthor}>
                   Autoria: <Text style={{ color: C.text, fontWeight: '700' }}>{item.authorName}</Text>
                 </Text>
@@ -232,6 +243,7 @@ export default function PautaScreen() {
                     <Text style={s.metaTagText}>Quórum: {item.quorumMinimum}</Text>
                   </View>
                 </View>
+                <View style={s.cardActions}>
                 {canPresent && (
                   <TouchableOpacity
                     style={[s.telaoBtn, onTelao
@@ -254,9 +266,13 @@ export default function PautaScreen() {
                     <Text style={s.pdfBtnText}>Abrir documento PDF</Text>
                   </TouchableOpacity>
                 ) : null}
+                </View>
               </TouchableOpacity>
             );
           })}
+          {pair.length < (isPhone ? 1 : 2) && <View style={{ flex: 1 }} />}
+          </View>
+          ))}
         </ScrollView>
       )}
     </SafeAreaView>

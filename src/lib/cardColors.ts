@@ -1,6 +1,9 @@
 /**
- * Cores sólidas dos cards da tela inicial no tema claro (institucionais, fundo cheio
- * com texto branco). Na ordem dos cards: azul-marinho, cinza-escuro, verde, preto,
- * vermelho, azul.
+ * Cards da tela inicial no tema claro: brancos, borda cinza firme, ícone num
+ * círculo azul-marinho sólido e título em marinho (visual institucional).
  */
-export const LIGHT_CARD_COLORS = ['#1E3A8A', '#374151', '#166534', '#111827', '#991B1B', '#1D4ED8'] as const;
+export const LIGHT_CARD = {
+  bg: '#FFFFFF',
+  border: '#CBD5E1',
+  navy: '#1E3A5F',
+} as const;
