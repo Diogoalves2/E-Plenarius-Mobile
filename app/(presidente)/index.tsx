@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveSession } from '@/hooks/useActiveSession';
 import { useVotingSocket } from '@/hooks/useVotingSocket';
+import { useServerOnline } from '@/hooks/useServerOnline';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Avatar } from '@/components/Avatar';
 import { apiFetch, API_URL } from '@/lib/api';
@@ -50,6 +51,9 @@ export default function PresidenteHomeScreen() {
   const { colors: C, isDark } = useTheme();
   const { session } = useActiveSession();
   const { votingOpen, connected } = useVotingSocket(session?.id ?? null);
+  // Sem sessão aberta não há conexão ao vivo: o selo mostra se o tablet alcança o servidor
+  const serverOnline = useServerOnline();
+  const online = connected || serverOnline === true;
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   const isPhone = Math.min(width, height) < 600;
@@ -61,13 +65,13 @@ export default function PresidenteHomeScreen() {
   }, [user?.chamberId]);
 
   const CARDS = useMemo<NavCard[]>(() => [
-    { route: 'controle',   emoji: '🎛️', title: 'Controle de Votação', desc: 'Abrir e fechar votações',   color: C.warning, liveKey: 'voting' },
+    { route: 'controle',   emoji: '🎛️', title: 'Controle de Votação', desc: 'Abrir e fechar votações',   color: C.warning, liveKey: 'voting' as const },
     { route: 'expediente', emoji: '🎤', title: 'Expediente',          desc: 'Gerenciar o uso da tribuna', color: '#8B5CF6' },
     { route: 'pauta',      emoji: '📋', title: 'Ordem do Dia',        desc: 'Matérias da sessão',         color: '#F59E0B' },
     { route: 'quorum',     emoji: '👥', title: 'Quórum',              desc: 'Presenças confirmadas',      color: C.success },
     { route: 'regimento',  emoji: '📜', title: 'Regimento Interno',   desc: 'Consulte o regimento da câmara', color: '#EC4899' },
     { route: 'perfil',     emoji: '👤', title: 'Perfil',              desc: 'Seus dados e sair da conta', color: C.textMuted },
-  ], [C]);
+  ].map(c => (isDark ? c : { ...c, color: '#24457A' })), [C, isDark]);
 
   const ROWS = useMemo(() => {
     const r: NavCard[][] = [];
@@ -216,9 +220,9 @@ export default function PresidenteHomeScreen() {
               <View style={s.phoneRoleBadge}>
                 <Text style={s.phoneRoleText}>{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</Text>
               </View>
-              <View style={[s.phoneOnlineDot, { backgroundColor: connected ? C.primary : C.textMuted }]} />
-              <Text style={[s.phoneOnlineText, { color: connected ? C.primary : C.textMuted }]}>
-                {connected ? 'Online' : 'Offline'}
+              <View style={[s.phoneOnlineDot, { backgroundColor: online ? C.primary : C.textMuted }]} />
+              <Text style={[s.phoneOnlineText, { color: online ? C.primary : C.textMuted }]}>
+                {online ? 'Online' : 'Offline'}
               </Text>
             </View>
           </View>
@@ -244,10 +248,10 @@ export default function PresidenteHomeScreen() {
         <View style={[s.roleBadge, { alignSelf: 'center' }]}>
           <Text style={s.roleText}>{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</Text>
         </View>
-        <View style={[s.connBadge, { borderColor: connected ? C.primary + '40' : C.border, alignSelf: 'center' }]}>
-          <View style={[s.connDot, { backgroundColor: connected ? C.primary : C.textMuted }]} />
-          <Text style={[s.connText, { color: connected ? C.primary : C.textMuted }]}>
-            {connected ? 'Conectado' : 'Offline'}
+        <View style={[s.connBadge, { borderColor: online ? C.primary + '40' : C.border, alignSelf: 'center' }]}>
+          <View style={[s.connDot, { backgroundColor: online ? C.primary : C.textMuted }]} />
+          <Text style={[s.connText, { color: online ? C.primary : C.textMuted }]}>
+            {online ? 'Conectado' : 'Offline'}
           </Text>
         </View>
         {logoutBtn}
@@ -267,10 +271,10 @@ export default function PresidenteHomeScreen() {
             <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
             <Text style={[s.sessionStatusText, { color: session ? C.success : C.textMuted }]}>{sessionLabel}</Text>
           </View>
-          <View style={[s.connBadge, { borderColor: connected ? C.primary + '40' : C.border }]}>
-            <View style={[s.connDot, { backgroundColor: connected ? C.primary : C.textMuted }]} />
-            <Text style={[s.connText, { color: connected ? C.primary : C.textMuted }]}>
-              {connected ? 'Conectado' : 'Offline'}
+          <View style={[s.connBadge, { borderColor: online ? C.primary + '40' : C.border }]}>
+            <View style={[s.connDot, { backgroundColor: online ? C.primary : C.textMuted }]} />
+            <Text style={[s.connText, { color: online ? C.primary : C.textMuted }]}>
+              {online ? 'Conectado' : 'Offline'}
             </Text>
           </View>
           {logoutBtn}
@@ -296,7 +300,7 @@ export default function PresidenteHomeScreen() {
                     <Text style={s.liveText}>AO VIVO</Text>
                   </View>
                 )}
-                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : card.color }]}>
+                <View style={[s.cardIconWrap, { backgroundColor: isDark ? card.color + '18' : '#E6ECF5' }]}>
                   <Text style={s.cardEmoji}>{card.emoji}</Text>
                 </View>
                 <View style={s.cardBody}>

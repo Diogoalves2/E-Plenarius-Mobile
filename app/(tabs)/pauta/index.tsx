@@ -1,14 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, ActivityIndicator,
-  TouchableOpacity,
+  TouchableOpacity, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useActiveSession } from '@/hooks/useActiveSession';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useIsPhone } from '@/hooks/useIsPhone';
-import { apiFetch } from '@/lib/api';
+import { API_URL, apiFetch } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
 import { leitorHref } from '@/lib/leitor';
 
@@ -33,6 +33,52 @@ export default function PautaScreen() {
   const { session, loading: sessionLoading } = useActiveSession();
   const [items, setItems] = useState<AgendaItem[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Leitura no telão: presidente, vice ou 1º secretário escolhem a matéria exibida
+  const [me, setMe] = useState<{ role: string; title: string | null } | null>(null);
+  const [presentedId, setPresentedId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    apiFetch<{ role: string; title?: string | null }>('/users/me')
+      .then(u => setMe({ role: u.role, title: u.title ?? null }))
+      .catch(() => {});
+  }, []);
+  const canPresent = !!me && (me.role === 'presidente' || me.role === 'vice_presidente'
+    || (me.role === 'vereador' && /^1º\s*secret/i.test(me.title ?? '')));
+
+  const loadPresented = useCallback(async () => {
+    if (!session) return;
+    try {
+      const r = await fetch(`${API_URL}/voting/present/session/${session.id}`);
+      const t = r.ok ? await r.text() : '';
+      setPresentedId(t ? JSON.parse(t)?.item?.id ?? null : null);
+    } catch { /* tenta de novo */ }
+  }, [session?.id]);
+  useEffect(() => {
+    if (!canPresent) return;
+    loadPresented();
+    const id = setInterval(loadPresented, 8000);
+    return () => clearInterval(id);
+  }, [canPresent, loadPresented]);
+
+  async function showOnTelao(item: AgendaItem, toggle = false) {
+    if (!session || busy) return;
+    if (presentedId === item.id && !toggle) return;
+    setBusy(item.id);
+    try {
+      if (presentedId === item.id) {
+        await apiFetch(`/voting/present/session/${session.id}`, { method: 'DELETE' });
+        setPresentedId(null);
+      } else {
+        await apiFetch(`/voting/present/${item.id}`, { method: 'PATCH' });
+        setPresentedId(item.id);
+      }
+    } catch (e: any) {
+      Alert.alert('Telão', e?.message || 'Não foi possível exibir no telão.');
+    } finally {
+      setBusy(null);
+    }
+  }
 
   const STATUS_COLOR: Record<string, string> = useMemo(() => ({
     pendente:   C.textMuted,
@@ -91,6 +137,17 @@ export default function PautaScreen() {
     },
     pdfBtnIcon: { fontSize: 22 },
     pdfBtnText: { color: '#fff', fontSize: 17, fontWeight: '800' },
+    telaoBtn: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+      borderRadius: 14, paddingVertical: 16, borderWidth: 1.5,
+    },
+    telaoBtnText: { fontSize: 17, fontWeight: '800' },
+    onTelao: {
+      alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
+      backgroundColor: C.primary, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5,
+    },
+    onTelaoText: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
+    hint: { color: C.textMuted, fontSize: 15, marginBottom: 2 },
     emptyTitle: { color: C.text, fontSize: 20, fontWeight: '700', marginBottom: 8 },
     emptyText:  { color: C.textMuted, fontSize: 16, textAlign: 'center', lineHeight: 22 },
   }), [C, isPhone]);
@@ -131,10 +188,23 @@ export default function PautaScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+          {canPresent && (
+            <Text style={s.hint}>📺 Toque em um projeto para exibi-lo no telão para leitura.</Text>
+          )}
           {items.sort((a, b) => a.orderIndex - b.orderIndex).map((item, i) => {
             const color = STATUS_COLOR[item.status] ?? C.textMuted;
+            const onTelao = presentedId === item.id;
             return (
-              <View key={item.id} style={s.card}>
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={canPresent ? 0.85 : 1}
+                disabled={!canPresent}
+                onPress={() => showOnTelao(item)}
+                style={[s.card, onTelao && { borderColor: C.primary, borderWidth: 2 }]}
+              >
+                {onTelao && (
+                  <View style={s.onTelao}><Text style={s.onTelaoText}>📺  NO TELÃO</Text></View>
+                )}
                 <View style={s.cardRow}>
                   <View style={s.indexBadge}>
                     <Text style={s.indexText}>{i + 1}</Text>
@@ -162,13 +232,29 @@ export default function PautaScreen() {
                     <Text style={s.metaTagText}>Quórum: {item.quorumMinimum}</Text>
                   </View>
                 </View>
+                {canPresent && (
+                  <TouchableOpacity
+                    style={[s.telaoBtn, onTelao
+                      ? { borderColor: C.danger + '70', backgroundColor: C.danger + '12' }
+                      : { borderColor: C.primary + '70', backgroundColor: C.primary + '12' }]}
+                    onPress={() => showOnTelao(item, true)}
+                    disabled={busy === item.id}
+                    activeOpacity={0.85}
+                  >
+                    {busy === item.id ? <ActivityIndicator color={onTelao ? C.danger : C.primary} /> : (
+                      <Text style={[s.telaoBtnText, { color: onTelao ? C.danger : C.primary }]}>
+                        {onTelao ? '✕  Tirar do telão' : '📺  Exibir no telão'}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                )}
                 {item.pdfUrl ? (
                   <TouchableOpacity style={s.pdfBtn} onPress={() => openPdf(item.pdfUrl!, `${item.number} — ${item.title}`)} activeOpacity={0.85}>
                     <Text style={s.pdfBtnIcon}>📄</Text>
                     <Text style={s.pdfBtnText}>Abrir documento PDF</Text>
                   </TouchableOpacity>
                 ) : null}
-              </View>
+              </TouchableOpacity>
             );
           })}
         </ScrollView>
