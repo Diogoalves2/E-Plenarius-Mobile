@@ -146,7 +146,16 @@ export default function ExpedienteScreen() {
         setInscricoesAbertas(prev => ({ ...prev, [data.tipo]: !!data.aberta }));
       });
     })();
-    return () => { socketRef.current?.disconnect(); socketRef.current = null; };
+    // Reforço: se o aviso ao vivo (socket) se perder, a tela ainda percebe em até 8 s que o
+    // presidente abriu/encerrou as inscrições ou liberou a fala.
+    const poll = setInterval(async () => {
+      const d = await apiFetch<any>(`/expediente/sessions/${session.id}/ativo`).catch(() => null);
+      if (!d) return;
+      if (d.inscricoesAbertas) setInscricoesAbertas(d.inscricoesAbertas);
+      if (d.inscricaoId || d.vereador) setAtivo(prev => prev ?? d);
+      else setAtivo(null);
+    }, 8000);
+    return () => { clearInterval(poll); socketRef.current?.disconnect(); socketRef.current = null; };
   }, [session?.id]);
 
   async function inscrever(tipo: 'grande' | 'pequeno') {
