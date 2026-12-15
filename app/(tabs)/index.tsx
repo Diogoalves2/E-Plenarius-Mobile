@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity,
+  View, Text, StyleSheet, Platform, TouchableOpacity,
   useWindowDimensions, ScrollView, Alert, Image, Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +27,10 @@ interface Chamber {
 }
 
 const API_BASE = API_URL.replace(/\/api\/?$/, '');
+
+/** Pesos fortes de verdade: no Android usa as famílias do sistema (Roboto Black/Medium). */
+const HEAVY = Platform.OS === 'android' ? { fontFamily: 'sans-serif-black', fontWeight: 'normal' as const } : { fontWeight: '900' as const };
+const MEDIUM = Platform.OS === 'android' ? { fontFamily: 'sans-serif-medium', fontWeight: 'normal' as const } : { fontWeight: '600' as const };
 
 function sessionTitle(number: number, type: string, ch: Chamber | null): string {
   const tipo = TYPE_LABEL[type] ?? type;
@@ -89,15 +93,16 @@ export default function HomeScreen() {
       paddingHorizontal: 24, paddingVertical: 16,
       backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    hdrLogo: { width: 80, height: 80, borderRadius: 10, flexShrink: 0 },
+    hdrLogo: { width: 96, height: 96, borderRadius: 10, flexShrink: 0 },
     hdrLogoFallback: {
-      width: 80, height: 80, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
+      width: 96, height: 96, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
       backgroundColor: C.primary + '18', borderWidth: 1, borderColor: C.primary + '40',
     },
-    hdrChamber: { color: C.text, fontSize: 26, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.2, lineHeight: 31 },
-    hdrSub: { color: C.textMuted, fontSize: 17, fontWeight: '700', lineHeight: 22 },
+    // Android: 'sans-serif-black' (Roboto Black do sistema) — fontWeight acima de bold é ignorado em vários aparelhos
+    hdrChamber: { color: C.text, fontSize: 40, lineHeight: 46, letterSpacing: -0.6, ...HEAVY },
+    hdrSub: { color: C.textMuted, fontSize: 28, lineHeight: 33, letterSpacing: -0.3, ...MEDIUM },
     hdrSessionRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    hdrSession: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, lineHeight: 36, flexShrink: 1 },
+    hdrSession: { fontSize: 30, lineHeight: 36, letterSpacing: -0.4, flexShrink: 1, ...HEAVY },
     hdrLeaveBtn: { alignSelf: 'flex-end', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: '#DC2626' },
     hdrLeaveText: { color: '#fff', fontSize: 14, fontWeight: '700' },
     headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
@@ -317,13 +322,13 @@ export default function HomeScreen() {
               <View style={s.hdrLogoFallback}><Text style={{ fontSize: 30 }}>⚖</Text></View>
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.hdrChamber} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{chamber?.name ?? 'Câmara Municipal'}</Text>
-              {!!chamber?.subtitle && <Text style={s.hdrSub} numberOfLines={1}>{chamber.subtitle}</Text>}
+              <Text style={s.hdrChamber} numberOfLines={2}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+              {!!chamber?.subtitle && <Text style={s.hdrSub} numberOfLines={2}>{chamber.subtitle}</Text>}
             </View>
           </View>
           <View style={s.hdrSessionRow}>
             <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
-            <Text style={[s.hdrSession, { color: session ? C.text : C.textMuted }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <Text style={[s.hdrSession, { color: session ? C.text : C.textMuted }]} numberOfLines={2}>
               {session ? sessionTitle(session.number, session.type, chamber) : 'Sem sessão'}
             </Text>
           </View>
