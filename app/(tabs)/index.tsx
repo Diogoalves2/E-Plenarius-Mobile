@@ -89,15 +89,17 @@ export default function HomeScreen() {
       paddingHorizontal: 24, paddingVertical: 16,
       backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    hdrLogo: { width: 64, height: 64, borderRadius: 10, flexShrink: 0 },
+    hdrLogo: { width: 80, height: 80, borderRadius: 10, flexShrink: 0 },
     hdrLogoFallback: {
-      width: 64, height: 64, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
+      width: 80, height: 80, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
       backgroundColor: C.primary + '18', borderWidth: 1, borderColor: C.primary + '40',
     },
-    hdrChamber: { color: C.text, fontSize: 17, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 21 },
-    hdrSub: { color: C.textMuted, fontSize: 14, fontWeight: '600', lineHeight: 18 },
+    hdrChamber: { color: C.text, fontSize: 26, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.2, lineHeight: 31 },
+    hdrSub: { color: C.textMuted, fontSize: 17, fontWeight: '700', lineHeight: 22 },
     hdrSessionRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    hdrSession: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5, lineHeight: 34, flexShrink: 1 },
+    hdrSession: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, lineHeight: 36, flexShrink: 1 },
+    hdrLeaveBtn: { alignSelf: 'flex-end', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: '#DC2626' },
+    hdrLeaveText: { color: '#fff', fontSize: 14, fontWeight: '700' },
     headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
     landscapeLeft: {
       width: 320, borderRightWidth: 1, borderRightColor: C.border,
@@ -340,7 +342,9 @@ export default function HomeScreen() {
               </Text>
             </View>
           </View>
-          <View style={{ width: 180 }}>{leaveBtn}</View>
+          <Pressable onPress={session ? handleLeaveSession : handleLogout} style={({ pressed }) => [s.hdrLeaveBtn, pressed && s.leaveSessionBtnPressed]}>
+            <Text style={s.hdrLeaveText}>{session ? 'Sair da Sessão' : 'Sair'}</Text>
+          </Pressable>
         </View>
         <Avatar name={user?.name ?? ''} avatarUrl={user?.avatarUrl} width={112} height={128} borderRadius={14} />
       </View>
