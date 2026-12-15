@@ -11,6 +11,7 @@ import { useVotingSocket } from '@/hooks/useVotingSocket';
 import { useServerOnline } from '@/hooks/useServerOnline';
 import { useTheme } from '@/contexts/ThemeContext';
 import { LIGHT_CARD } from '@/lib/cardColors';
+import { BRAND_FONTS, useBrandFonts } from '@/lib/fonts';
 import { apiFetch, API_URL } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 
@@ -64,6 +65,7 @@ export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   const isPhone = Math.min(width, height) < 600;
+  const fontsOk = useBrandFonts();
   const COLS = isPhone ? 2 : 3;
   const [chamber, setChamber] = useState<Chamber | null>(null);
 
@@ -93,9 +95,9 @@ export default function HomeScreen() {
       paddingHorizontal: 24, paddingVertical: 16,
       backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    hdrLogo: { width: 96, height: 96, borderRadius: 10, flexShrink: 0 },
+    hdrLogo: { width: 150, height: 150, borderRadius: 10, flexShrink: 0 },
     hdrLogoFallback: {
-      width: 96, height: 96, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
+      width: 150, height: 150, borderRadius: 16, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
       backgroundColor: C.primary + '18', borderWidth: 1, borderColor: C.primary + '40',
     },
     // Android: 'sans-serif-black' (Roboto Black do sistema) — fontWeight acima de bold é ignorado em vários aparelhos
@@ -103,8 +105,8 @@ export default function HomeScreen() {
     hdrSub: { color: C.textMuted, fontSize: 28, lineHeight: 33, letterSpacing: -0.3, ...MEDIUM },
     hdrSessionRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     hdrSession: { fontSize: 30, lineHeight: 36, letterSpacing: -0.4, flexShrink: 1, ...HEAVY },
-    hdrLeaveBtn: { alignSelf: 'flex-end', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: '#DC2626' },
-    hdrLeaveText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+    hdrLeaveBtn: { alignSelf: 'flex-end', alignItems: 'center', minWidth: 190, borderRadius: 10, paddingVertical: 14, paddingHorizontal: 28, backgroundColor: '#DC2626' },
+    hdrLeaveText: { color: '#fff', fontSize: 18, fontWeight: '800' },
     headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
     landscapeLeft: {
       width: 320, borderRightWidth: 1, borderRightColor: C.border,
@@ -314,23 +316,21 @@ export default function HomeScreen() {
     // Tablet deitado: câmara e sessão à esquerda; dados do parlamentar à direita
     userCard = (
       <View style={s.headerBar}>
-        <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            {chamber?.logoUrl ? (
-              <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={s.hdrLogo} resizeMode="contain" />
-            ) : (
-              <View style={s.hdrLogoFallback}><Text style={{ fontSize: 30 }}>⚖</Text></View>
-            )}
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.hdrChamber} numberOfLines={2}>{chamber?.name ?? 'Câmara Municipal'}</Text>
-              {!!chamber?.subtitle && <Text style={s.hdrSub} numberOfLines={2}>{chamber.subtitle}</Text>}
+        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+          {chamber?.logoUrl ? (
+            <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={s.hdrLogo} resizeMode="contain" />
+          ) : (
+            <View style={s.hdrLogoFallback}><Text style={{ fontSize: 56 }}>⚖</Text></View>
+          )}
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <Text style={[s.hdrChamber, fontsOk && { fontFamily: BRAND_FONTS.black, fontWeight: 'normal' }]} numberOfLines={2}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+            {!!chamber?.subtitle && <Text style={[s.hdrSub, fontsOk && { fontFamily: BRAND_FONTS.semiBold, fontWeight: 'normal' }]} numberOfLines={1}>{chamber.subtitle}</Text>}
+            <View style={[s.hdrSessionRow, { marginTop: 4 }]}>
+              <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
+              <Text style={[s.hdrSession, fontsOk && { fontFamily: BRAND_FONTS.extraBold, fontWeight: 'normal' }, { color: session ? C.text : C.textMuted }]} numberOfLines={2}>
+                {session ? sessionTitle(session.number, session.type, chamber) : 'Sem sessão'}
+              </Text>
             </View>
-          </View>
-          <View style={s.hdrSessionRow}>
-            <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
-            <Text style={[s.hdrSession, { color: session ? C.text : C.textMuted }]} numberOfLines={2}>
-              {session ? sessionTitle(session.number, session.type, chamber) : 'Sem sessão'}
-            </Text>
           </View>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 8, maxWidth: '36%' }}>
