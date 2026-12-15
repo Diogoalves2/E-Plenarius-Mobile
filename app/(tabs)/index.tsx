@@ -89,6 +89,15 @@ export default function HomeScreen() {
       paddingHorizontal: 24, paddingVertical: 16,
       backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
     },
+    hdrLogo: { width: 64, height: 64, borderRadius: 10, flexShrink: 0 },
+    hdrLogoFallback: {
+      width: 64, height: 64, borderRadius: 10, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
+      backgroundColor: C.primary + '18', borderWidth: 1, borderColor: C.primary + '40',
+    },
+    hdrChamber: { color: C.text, fontSize: 17, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 21 },
+    hdrSub: { color: C.textMuted, fontSize: 14, fontWeight: '600', lineHeight: 18 },
+    hdrSessionRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    hdrSession: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5, lineHeight: 34, flexShrink: 1 },
     headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
     landscapeLeft: {
       width: 320, borderRightWidth: 1, borderRightColor: C.border,
@@ -295,13 +304,31 @@ export default function HomeScreen() {
       </View>
     );
   } else if (isLandscape) {
-    // Tablet deitado: dados do parlamentar num cabeçalho; cards ocupam o resto da tela
+    // Tablet deitado: câmara e sessão à esquerda; dados do parlamentar à direita
     userCard = (
       <View style={s.headerBar}>
-        <Avatar name={user?.name ?? ''} avatarUrl={user?.avatarUrl} width={104} height={120} borderRadius={14} />
-        <View style={{ flex: 1, gap: 8, minWidth: 0 }}>
-          <Text style={s.userName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{user?.name}</Text>
-          <View style={s.headerMeta}>
+        <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            {chamber?.logoUrl ? (
+              <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={s.hdrLogo} resizeMode="contain" />
+            ) : (
+              <View style={s.hdrLogoFallback}><Text style={{ fontSize: 30 }}>⚖</Text></View>
+            )}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.hdrChamber} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{chamber?.name ?? 'Câmara Municipal'}</Text>
+              {!!chamber?.subtitle && <Text style={s.hdrSub} numberOfLines={1}>{chamber.subtitle}</Text>}
+            </View>
+          </View>
+          <View style={s.hdrSessionRow}>
+            <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
+            <Text style={[s.hdrSession, { color: session ? C.text : C.textMuted }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {session ? sessionTitle(session.number, session.type, chamber) : 'Sem sessão'}
+            </Text>
+          </View>
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: 8, maxWidth: '36%' }}>
+          <Text style={[s.userName, { textAlign: 'right' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{user?.name}</Text>
+          <View style={[s.headerMeta, { justifyContent: 'flex-end' }]}>
             {user?.party ? <Text style={s.userParty}>{user.party}</Text> : null}
             <View style={s.roleBadge}>
               <Text style={s.roleText}>{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</Text>
@@ -313,9 +340,9 @@ export default function HomeScreen() {
               </Text>
             </View>
           </View>
+          <View style={{ width: 180 }}>{leaveBtn}</View>
         </View>
-        <View style={{ flex: 1.3, minWidth: 0 }}>{sessionBlock}</View>
-        <View style={{ width: 190 }}>{leaveBtn}</View>
+        <Avatar name={user?.name ?? ''} avatarUrl={user?.avatarUrl} width={112} height={128} borderRadius={14} />
       </View>
     );
   } else {

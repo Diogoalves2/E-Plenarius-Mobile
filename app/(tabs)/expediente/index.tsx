@@ -26,7 +26,10 @@ interface Inscricao {
 }
 interface ExpedienteAtivo {
   inscricaoId: string; tipo: 'grande' | 'pequeno';
+  /** Com tempo: segundos restantes. Fala livre: segundos decorridos. */
   tempoRestante: number; duracao: number;
+  /** Sem limite de tempo: cronômetro crescente. */
+  livre?: boolean;
   vereador: { id: string; name: string; party?: string | null; avatarUrl?: string | null; initials?: string | null };
   paused: boolean;
 }
@@ -46,6 +49,7 @@ export default function ExpedienteScreen() {
   const socketRef = useRef<Socket | null>(null);
 
   const st = useMemo(() => StyleSheet.create({
+    timerLivre: { fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
     root: { flex: 1, backgroundColor: C.bg },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     header: {
@@ -127,7 +131,7 @@ export default function ExpedienteScreen() {
       socket.on('connect', () => socket.emit('session:join', { sessionId: session.id }));
       socket.on('expediente:iniciado', (data: any) => {
         setAtivo({ inscricaoId: data.inscricaoId, tipo: data.tipo,
-          tempoRestante: data.tempoRestante, duracao: data.duracao, vereador: data.vereador, paused: false });
+          tempoRestante: data.tempoRestante, duracao: data.duracao, livre: !!data.livre, vereador: data.vereador, paused: false });
         loadData(session.id);
       });
       socket.on('expediente:tick', (data: { tempoRestante: number }) => {
@@ -219,20 +223,21 @@ export default function ExpedienteScreen() {
               </View>
               <View style={st.timerRow}>
                 <Text style={[st.timerText,
-                  ativo.tempoRestante <= 60 && { color: C.danger },
+                  !ativo.livre && ativo.tempoRestante <= 60 && { color: C.danger },
                   ativo.paused && { color: C.warning },
                 ]}>
                   {fmt(ativo.tempoRestante)}
                 </Text>
+                {ativo.livre && !ativo.paused && <Text style={[st.timerLivre, { color: C.textMuted }]}>SEM LIMITE</Text>}
                 {ativo.paused && <Text style={st.pausedBadge}>⏸ PAUSADO</Text>}
               </View>
-              <View style={st.timerBar}>
+              {!ativo.livre && <View style={st.timerBar}>
                 <View style={[st.timerBarFill, {
                   width: `${Math.max(0, (ativo.tempoRestante / ativo.duracao) * 100)}%` as any,
                   backgroundColor: ativo.tempoRestante <= 60 ? C.danger
                     : ativo.tempoRestante <= ativo.duracao * 0.4 ? C.warning : C.success,
                 }]} />
-              </View>
+              </View>}
             </View>
           )}
 

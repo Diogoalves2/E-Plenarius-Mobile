@@ -30,7 +30,10 @@ interface Inscricao {
 }
 interface ExpedienteAtivo {
   inscricaoId: string; tipo: 'grande' | 'pequeno';
+  /** Com tempo: segundos restantes. Fala livre: segundos decorridos. */
   tempoRestante: number; duracao: number;
+  /** Sem limite de tempo: cronômetro crescente. */
+  livre?: boolean;
   vereador: { id: string; name: string; party?: string | null; avatarUrl?: string | null; initials?: string | null };
   paused: boolean;
 }
@@ -78,6 +81,10 @@ export default function PresidenteExpedienteScreen() {
   const [inscricoes, setInscricoes] = useState<Inscricao[]>([]);
   const [ativo, setAtivo] = useState<ExpedienteAtivo | null>(null);
   const [tab, setTab] = useState<'grande' | 'pequeno'>('grande');
+  // Tempo da fala ao liberar: regimental ou sem limite (cronômetro crescente). Lembrado no tablet.
+  const [semLimite, setSemLimite] = useState(false);
+  useEffect(() => { SecureStore.getItemAsync('expediente_sem_limite').then(v => setSemLimite(v === '1')).catch(() => {}); }, []);
+  const toggleSemLimite = (v: boolean) => { setSemLimite(v); SecureStore.setItemAsync('expediente_sem_limite', v ? '1' : '0').catch(() => {}); };
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const socketRef = useRef<Socket | null>(null);
@@ -90,6 +97,14 @@ export default function PresidenteExpedienteScreen() {
   const [convidadoLoading, setConvidadoLoading] = useState(false);
 
   const s = useMemo(() => StyleSheet.create({
+    timerLivre: { fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
+    modoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
+    modoLabel: { color: C.textMuted, fontSize: 13, fontWeight: '700', letterSpacing: 0.8 },
+    modoSeg: { flexDirection: 'row', backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 3 },
+    modoBtn: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 9 },
+    modoBtnAtivo: { backgroundColor: C.primary },
+    modoBtnText: { color: C.textMuted, fontSize: 15, fontWeight: '700' },
+    modoHint: { color: C.textMuted, fontSize: 13, flexShrink: 1 },
     root: { flex: 1, backgroundColor: C.bg },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     header: {
@@ -248,7 +263,7 @@ export default function PresidenteExpedienteScreen() {
       socket.on('expediente:inscricao_atualizada', () => loadData(session.id));
       socket.on('expediente:iniciado', (data: any) => {
         setAtivo({ inscricaoId: data.inscricaoId, tipo: data.tipo,
-          tempoRestante: data.tempoRestante, duracao: data.duracao,
+          tempoRestante: data.tempoRestante, duracao: data.duracao, livre: !!data.livre,
           vereador: data.vereador, paused: false });
         loadData(session.id);
       });
@@ -266,7 +281,10 @@ export default function PresidenteExpedienteScreen() {
   async function liberar(inscricao: Inscricao) {
     if (!session) return;
     setActionLoading('lib:' + inscricao.id);
-    try { await apiFetch(`/expediente/sessions/${session.id}/liberar/${inscricao.id}`, { method: 'POST' }); }
+    try {
+      await apiFetch(`/expediente/sessions/${session.id}/liberar/${inscricao.id}`,
+        { method: 'POST', body: JSON.stringify(semLimite ? { livre: true } : {}) });
+    }
     catch (err: any) { Alert.alert('Erro', err.message || 'Não foi possível liberar o tempo.'); }
     finally { setActionLoading(null); }
   }
@@ -375,27 +393,30 @@ export default function PresidenteExpedienteScreen() {
               </View>
               <View style={s.timerRow}>
                 <Text style={[s.timerText,
-                  ativo.tempoRestante <= 60 && { color: C.danger },
+                  !ativo.livre && ativo.tempoRestante <= 60 && { color: C.danger },
                   ativo.paused && { color: C.warning },
                 ]}>
                   {fmt(ativo.tempoRestante)}
                 </Text>
+                {ativo.livre && !ativo.paused && <Text style={[s.timerLivre, { color: C.textMuted }]}>SEM LIMITE</Text>}
                 {ativo.paused && <Text style={s.pausadoBadge}>⏸ PAUSADO</Text>}
               </View>
-              <View style={s.timerBar}>
+              {!ativo.livre && <View style={s.timerBar}>
                 <View style={[s.timerBarFill, {
                   width: `${Math.max(0, (ativo.tempoRestante / ativo.duracao) * 100)}%` as any,
                   backgroundColor: ativo.tempoRestante <= 60 ? C.danger
                     : ativo.tempoRestante <= ativo.duracao * 0.4 ? C.warning : C.success,
                 }]} />
-              </View>
+              </View>}
               <View style={s.controles}>
+                {!ativo.livre && (<>
                 <TouchableOpacity style={s.ajusteBtn} onPress={() => ajustar(-1)}>
                   <Text style={s.ajusteBtnText}>−1 min</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={s.ajusteBtn} onPress={() => ajustar(1)}>
                   <Text style={s.ajusteBtnText}>+1 min</Text>
                 </TouchableOpacity>
+                </>)}
                 <TouchableOpacity
                   style={[s.encerrarBtn, actionLoading === 'enc' && { opacity: 0.6 }]}
                   onPress={encerrar} disabled={actionLoading === 'enc'}
@@ -408,6 +429,18 @@ export default function PresidenteExpedienteScreen() {
               </View>
             </View>
           )}
+
+          <View style={s.modoRow}>
+            <Text style={s.modoLabel}>TEMPO DA FALA</Text>
+            <View style={s.modoSeg}>
+              {([[false, 'Regimental'], [true, 'Sem limite']] as const).map(([v, label]) => (
+                <TouchableOpacity key={label} style={[s.modoBtn, semLimite === v && s.modoBtnAtivo]} onPress={() => toggleSemLimite(v)} activeOpacity={0.8}>
+                  <Text style={[s.modoBtnText, semLimite === v && { color: '#fff' }]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={s.modoHint}>{semLimite ? 'Cronômetro crescente; termina quando você encerrar.' : 'Grande 10 min · Pequeno 5 min'}</Text>
+          </View>
 
           <View style={s.tabs}>
             {(['grande', 'pequeno'] as const).map(tipo => {
