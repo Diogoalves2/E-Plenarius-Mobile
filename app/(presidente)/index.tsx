@@ -44,7 +44,6 @@ function sessionTitle(number: number, type: string, ch: Chamber | null): string 
 
 interface NavCard { route: string; emoji: string; title: string; desc: string; color: string; liveKey?: 'voting'; }
 
-const COLS = 2;
 
 export default function PresidenteHomeScreen() {
   const router = useRouter();
@@ -58,6 +57,7 @@ export default function PresidenteHomeScreen() {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   const isPhone = Math.min(width, height) < 600;
+  const COLS = isPhone ? 2 : 3;
   const [chamber, setChamber] = useState<Chamber | null>(null);
 
   useEffect(() => {
@@ -78,13 +78,19 @@ export default function PresidenteHomeScreen() {
     const r: NavCard[][] = [];
     for (let i = 0; i < CARDS.length; i += COLS) r.push(CARDS.slice(i, i + COLS));
     return r;
-  }, [CARDS]);
+  }, [CARDS, COLS]);
 
   // Tema claro institucional: partido/cargo em azul-marinho (no escuro, o âmbar de sempre)
   const ACC = isDark ? C.warning : '#24457A';
   const s = useMemo(() => StyleSheet.create({
     root: { flex: 1, backgroundColor: C.bg },
     landscapeContainer: { flex: 1, flexDirection: 'row' },
+    headerBar: {
+      flexDirection: 'row', alignItems: 'center', gap: 24,
+      paddingHorizontal: 24, paddingVertical: 16,
+      backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
+    },
+    headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
     landscapeLeft: {
       width: 320, borderRightWidth: 1, borderRightColor: C.border,
       padding: 28, justifyContent: 'center', backgroundColor: C.surface,
@@ -245,25 +251,32 @@ export default function PresidenteHomeScreen() {
       </View>
     );
   } else if (isLandscape) {
+    // Tablet deitado: dados do parlamentar num cabeçalho; cards ocupam o resto da tela
     userCard = (
-      <View style={s.userCardLandscape}>
-        <View style={[s.sessionStatus, { borderColor: session ? C.success + '40' : C.border, alignSelf: 'center' }]}>
-          <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
-          <Text style={[s.sessionStatusText, { color: session ? C.success : C.textMuted }]}>{sessionLabel}</Text>
+      <View style={s.headerBar}>
+        <Avatar name={user?.name ?? ''} avatarUrl={user?.avatarUrl} width={104} height={120} borderRadius={14} />
+        <View style={{ flex: 1, gap: 8, minWidth: 0 }}>
+          <Text style={s.userName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{user?.name}</Text>
+          <View style={s.headerMeta}>
+            {user?.party ? <Text style={s.userParty}>{user.party}</Text> : null}
+            <View style={s.roleBadge}>
+              <Text style={s.roleText}>{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</Text>
+            </View>
+            <View style={[s.connBadge, { borderColor: online ? C.primary + '40' : C.border }]}>
+              <View style={[s.connDot, { backgroundColor: online ? C.primary : C.textMuted }]} />
+              <Text style={[s.connText, { color: online ? C.primary : C.textMuted }]}>
+                {online ? 'Conectado' : 'Offline'}
+              </Text>
+            </View>
+          </View>
         </View>
-        <Avatar name={user?.name ?? ''} avatarUrl={user?.avatarUrl} width={PANEL_INNER} height={320} borderRadius={18} />
-        <Text style={[s.userName, { textAlign: 'center' }]} numberOfLines={2}>{user?.name}</Text>
-        {user?.party ? <Text style={[s.userParty, { textAlign: 'center' }]}>{user.party}</Text> : null}
-        <View style={[s.roleBadge, { alignSelf: 'center' }]}>
-          <Text style={s.roleText}>{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</Text>
+        <View style={{ flex: 1.3, minWidth: 0 }}>
+          <View style={[s.sessionStatus, { borderColor: session ? C.success + '40' : C.border }]}>
+            <View style={[s.sessionDot, { backgroundColor: session ? C.success : C.textMuted }]} />
+            <Text style={[s.sessionStatusText, { color: session ? C.success : C.textMuted, flexShrink: 1 }]} numberOfLines={2}>{sessionLabel}</Text>
+          </View>
         </View>
-        <View style={[s.connBadge, { borderColor: online ? C.primary + '40' : C.border, alignSelf: 'center' }]}>
-          <View style={[s.connDot, { backgroundColor: online ? C.primary : C.textMuted }]} />
-          <Text style={[s.connText, { color: online ? C.primary : C.textMuted }]}>
-            {online ? 'Conectado' : 'Offline'}
-          </Text>
-        </View>
-        {logoutBtn}
+        <View style={{ width: 190 }}>{logoutBtn}</View>
       </View>
     );
   } else {
@@ -334,11 +347,9 @@ export default function PresidenteHomeScreen() {
   if (isLandscape && !isPhone) {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <View style={s.landscapeContainer}>
-          <View style={s.landscapeLeft}>{userCard}</View>
-          <View style={{ flex: 1, padding: 20 }}>
-            {cardsGrid}
-          </View>
+        {userCard}
+        <View style={{ flex: 1, padding: 20 }}>
+          {cardsGrid}
         </View>
       </SafeAreaView>
     );
