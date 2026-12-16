@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useActiveSession } from '@/hooks/useActiveSession';
+import { fullSessionTitle, useChamberBienio } from '@/lib/session';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useIsPhone } from '@/hooks/useIsPhone';
@@ -21,6 +22,7 @@ export default function PresencaScreen() {
   const { colors: C } = useTheme();
   const isPhone = useIsPhone();
   const { session, loading: sessionLoading } = useActiveSession();
+  const chamberB = useChamberBienio();
   const [presences, setPresences] = useState<Presence[]>([]);
   const [loading, setLoading] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -35,7 +37,7 @@ export default function PresencaScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 20, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
     content: { flex: 1, padding: 20, gap: 16 },
     userCard: {
       backgroundColor: C.card, borderRadius: 16, padding: 16,
@@ -52,9 +54,9 @@ export default function PresencaScreen() {
       backgroundColor: C.card, borderRadius: 14, padding: 16,
       borderWidth: 1, borderColor: C.border,
     },
-    sessionInfoLabel: { color: C.primary, fontSize: 10, fontWeight: '700', letterSpacing: 1.2, marginBottom: 4 },
-    sessionInfoValue: { color: C.text, fontSize: 16, fontWeight: '700' },
-    sessionInfoDate: { color: C.textMuted, fontSize: 13, marginTop: 2 },
+    sessionInfoLabel: { color: C.primary, fontSize: 13, fontWeight: '700', letterSpacing: 1.2, marginBottom: 4 },
+    sessionInfoValue: { color: C.text, fontSize: 21, fontWeight: '800', lineHeight: 27 },
+    sessionInfoDate: { color: C.textMuted, fontSize: 16, marginTop: 4 },
     countCard: {
       backgroundColor: C.card, borderRadius: 14, padding: 16,
       borderWidth: 1, borderColor: C.border, alignItems: 'center',
@@ -143,7 +145,7 @@ export default function PresencaScreen() {
           <View style={s.sessionInfo}>
             <Text style={s.sessionInfoLabel}>SESSÃO ATUAL</Text>
             <Text style={s.sessionInfoValue}>
-              {session.number}ª Sessão {session.type.charAt(0).toUpperCase() + session.type.slice(1)}
+              {fullSessionTitle(session.number, session.type, chamberB)}
             </Text>
             <Text style={s.sessionInfoDate}>
               {new Date(session.date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}

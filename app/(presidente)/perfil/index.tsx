@@ -30,7 +30,7 @@ export default function PresidentePerfilScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 22, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
     scroll: { padding: 20, gap: 20, alignItems: 'center' },
     avatarWrap: { alignItems: 'center', gap: 8, paddingTop: 8 },
     name: { color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5, marginTop: 4 },

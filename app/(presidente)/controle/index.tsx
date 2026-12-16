@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useActiveSession } from '@/hooks/useActiveSession';
+import { fullSessionTitle, useChamberBienio } from '@/lib/session';
 import { useVotingSocket } from '@/hooks/useVotingSocket';
 import { useTheme } from '@/contexts/ThemeContext';
 import { apiFetch } from '@/lib/api';
@@ -63,8 +64,8 @@ export default function ControleScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 22, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
-    headerSub: { color: C.textMuted, fontSize: isPhone ? 12 : 14, marginTop: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     connBadge: {
       flexDirection: 'row', alignItems: 'center', gap: 6,
       borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7,
@@ -339,6 +340,7 @@ export default function ControleScreen() {
 }
 
 function Header({ router, connected, session, s, C }: { router: any; connected: boolean; session?: any; s: any; C: any }) {
+  const chamberB = useChamberBienio();
   return (
     <View style={s.header}>
       <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace('/(presidente)')} />
@@ -346,7 +348,7 @@ function Header({ router, connected, session, s, C }: { router: any; connected: 
         <Text style={s.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Controle de Votação</Text>
         {session && (
           <Text style={s.headerSub}>
-            {session.number}ª Sessão {session.type.charAt(0).toUpperCase() + session.type.slice(1)}
+            {fullSessionTitle(session.number, session.type, chamberB)}
           </Text>
         )}
       </View>

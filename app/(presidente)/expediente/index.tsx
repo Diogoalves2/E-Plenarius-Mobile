@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { io, Socket } from 'socket.io-client';
 import * as SecureStore from 'expo-secure-store';
 import { useActiveSession } from '@/hooks/useActiveSession';
+import { fullSessionTitle, useChamberBienio } from '@/lib/session';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { useTheme } from '@/contexts/ThemeContext';
 import { apiFetch, API_URL } from '@/lib/api';
@@ -76,6 +77,7 @@ function getDisplayInfo(item: Inscricao) {
 export default function PresidenteExpedienteScreen() {
   const router = useRouter();
   const { session, loading: sessionLoading } = useActiveSession();
+  const chamberB = useChamberBienio();
   const { colors: C } = useTheme();
   const isPhone = useIsPhone();
   const [inscricoes, setInscricoes] = useState<Inscricao[]>([]);
@@ -113,8 +115,8 @@ export default function PresidenteExpedienteScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 24, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
-    headerSub: { color: C.textMuted, fontSize: isPhone ? 12 : 15, marginTop: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     convidadoHeaderBtn: {
       backgroundColor: GUEST_COLOR + '20', borderRadius: 12,
       paddingHorizontal: 14, paddingVertical: 9,
@@ -347,7 +349,7 @@ export default function PresidenteExpedienteScreen() {
           <Text style={s.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Expediente</Text>
           {session && (
             <Text style={s.headerSub}>
-              {session.number}ª Sessão {session.type.charAt(0).toUpperCase() + session.type.slice(1)}
+              {fullSessionTitle(session.number, session.type, chamberB)}
             </Text>
           )}
         </View>

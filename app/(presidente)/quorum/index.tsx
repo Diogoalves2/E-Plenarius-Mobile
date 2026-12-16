@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useActiveSession } from '@/hooks/useActiveSession';
+import { fullSessionTitle, useChamberBienio } from '@/lib/session';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { apiFetch } from '@/lib/api';
@@ -23,6 +24,7 @@ export default function QuorumScreen() {
   const { colors: C } = useTheme();
   const isPhone = useIsPhone();
   const { session, loading: sessionLoading } = useActiveSession();
+  const chamberB = useChamberBienio();
   const [presences, setPresences] = useState<Presence[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -35,8 +37,8 @@ export default function QuorumScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 22, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
-    headerSub: { color: C.textMuted, fontSize: isPhone ? 12 : 14, marginTop: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     refreshBtn: {
       backgroundColor: C.card, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8,
       borderWidth: 1, borderColor: C.border,
@@ -83,7 +85,7 @@ export default function QuorumScreen() {
           <Text style={s.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Quórum</Text>
           {session && (
             <Text style={s.headerSub}>
-              {session.number}ª Sessão {session.type.charAt(0).toUpperCase() + session.type.slice(1)}
+              {fullSessionTitle(session.number, session.type, chamberB)}
             </Text>
           )}
         </View>

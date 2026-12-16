@@ -58,7 +58,7 @@ export default function ExpedienteScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.bg,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 20, fontWeight: '700', letterSpacing: -0.3, flex: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.3, flex: 1 },
     scroll: { padding: isPhone ? 12 : 16, gap: isPhone ? 12 : 16 },
     sectionsRow: { flexDirection: isPhone ? 'column' : 'row', gap: isPhone ? 12 : 14 },
     ativoCard: {

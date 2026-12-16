@@ -32,7 +32,7 @@ export default function LeitorPdfScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 20, fontWeight: '700', letterSpacing: -0.4, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.4, flexShrink: 1 },
     body: { flex: 1, backgroundColor: '#E9EDF2' },
     overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#E9EDF2' },
     msg: { color: '#475569', fontSize: 15, textAlign: 'center', paddingHorizontal: 24 },

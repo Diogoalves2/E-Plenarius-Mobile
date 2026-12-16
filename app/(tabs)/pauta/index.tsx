@@ -110,7 +110,7 @@ export default function PautaScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 16 : 22, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
     scroll: { padding: 16, gap: 14 },
     card: {
       backgroundColor: C.card, borderRadius: 18, padding: 20,
