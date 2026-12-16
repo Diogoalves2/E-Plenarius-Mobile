@@ -14,7 +14,6 @@ const CHAMBER_SLUG_KEY = 'chamber_slug';
  */
 const NATIVE_LOGO = 288;
 const NAVY = '#001430'; // fundo do splash-icon.png
-const GOLD = '#D4A72C';
 const MIN_TOTAL_MS = 2400;
 
 interface ChamberInfo {
@@ -37,7 +36,7 @@ export function SplashIntro({ onFinish }: Props) {
   // Selo nativo → fundo
   const coverScale = Math.hypot(width, height) / NATIVE_LOGO + 0.5;
   const sealScale = useRef(new Animated.Value(1)).current;
-  const markOpacity = useRef(new Animated.Value(1)).current;
+  const markOpacity = useRef(new Animated.Value(0)).current; // logo nova surge sobre o selo nativo
   const markScale = useRef(new Animated.Value(1)).current;
   // Conteúdo
   const crestOpacity = useRef(new Animated.Value(0)).current;
@@ -45,8 +44,6 @@ export function SplashIntro({ onFinish }: Props) {
   const nameOpacity = useRef(new Animated.Value(0)).current;
   const nameY = useRef(new Animated.Value(16)).current;
   const subOpacity = useRef(new Animated.Value(0)).current;
-  const lineScale = useRef(new Animated.Value(0)).current;
-  const tagOpacity = useRef(new Animated.Value(0)).current;
   const outOpacity = useRef(new Animated.Value(1)).current;
 
   // Dados da câmara (salvos no aparelho após a configuração)
@@ -73,7 +70,8 @@ export function SplashIntro({ onFinish }: Props) {
   useEffect(() => {
     const ease = Easing.bezier(0.65, 0, 0.35, 1);
     Animated.sequence([
-      Animated.delay(220),
+      Animated.timing(markOpacity, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.delay(380),
       Animated.parallel([
         Animated.timing(sealScale, { toValue: coverScale, duration: 720, easing: ease, useNativeDriver: true }),
         Animated.timing(markOpacity, { toValue: 0, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }),
@@ -103,14 +101,6 @@ export function SplashIntro({ onFinish }: Props) {
           Animated.delay(320),
           Animated.timing(subOpacity, { toValue: 1, duration: 420, easing: out, useNativeDriver: true }),
         ]),
-        Animated.sequence([
-          Animated.delay(460),
-          Animated.timing(lineScale, { toValue: 1, duration: 520, easing: out, useNativeDriver: true }),
-        ]),
-        Animated.sequence([
-          Animated.delay(620),
-          Animated.timing(tagOpacity, { toValue: 1, duration: 420, easing: out, useNativeDriver: true }),
-        ]),
       ]),
     ]).start();
 
@@ -122,7 +112,7 @@ export function SplashIntro({ onFinish }: Props) {
     return () => clearTimeout(timer);
   }, [chamberReady]);
 
-  const crest = isPhone ? 132 : 176;
+  const crest = isPhone ? 150 : 220;
   const f = (family: string) => (fontsOk ? { fontFamily: family, fontWeight: 'normal' as const } : null);
 
   return (
@@ -130,17 +120,17 @@ export function SplashIntro({ onFinish }: Props) {
       {/* Réplica exata da tela nativa: selo EP escuro de 288dp sobre branco */}
       <Animated.View style={[s.seal, { transform: [{ scale: sealScale }] }]} />
       <Animated.Image
-        source={require('../../assets/splash-icon.png')}
+        source={require('../../assets/icon.png')}
         style={[s.mark, { opacity: markOpacity, transform: [{ scale: markScale }] }]}
         resizeMode="contain"
       />
 
       <View style={s.content} pointerEvents="none">
-        <Animated.View style={[s.crest, { width: crest, height: crest, borderRadius: crest / 2, opacity: crestOpacity, transform: [{ scale: crestScale }] }, !chamber?.logoUrl && { backgroundColor: NAVY }]}>
+        <Animated.View style={[s.crest, { width: crest, height: crest, opacity: crestOpacity, transform: [{ scale: crestScale }] }]}>
           {chamber?.logoUrl ? (
-            <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={{ width: crest * 0.78, height: crest * 0.78 }} resizeMode="contain" />
+            <Image source={{ uri: `${API_BASE}${chamber.logoUrl}` }} style={{ width: crest, height: crest }} resizeMode="contain" />
           ) : (
-            <Image source={require('../../assets/splash-icon.png')} style={{ width: crest * 1.5, height: crest * 1.5 }} resizeMode="contain" />
+            <Image source={require('../../assets/icon.png')} style={{ width: crest, height: crest, borderRadius: crest * 0.22 }} resizeMode="cover" />
           )}
         </Animated.View>
 
@@ -155,16 +145,7 @@ export function SplashIntro({ onFinish }: Props) {
           {!!chamber?.subtitle && (
             <Text style={[s.sub, { fontSize: isPhone ? 16 : 22 }, f(BRAND_FONTS.semiBold)]} numberOfLines={1}>{chamber.subtitle}</Text>
           )}
-          {!!chamber && (
-            <Text style={[s.place, f(BRAND_FONTS.semiBold)]}>{chamber.city} · {chamber.state}</Text>
-          )}
         </Animated.View>
-
-        <Animated.View style={[s.line, { transform: [{ scaleX: lineScale }] }]} />
-
-        <Animated.Text style={[s.tag, f(BRAND_FONTS.extraBold), { opacity: tagOpacity }]}>
-          SISTEMA DE PLENÁRIO ELETRÔNICO
-        </Animated.Text>
       </View>
     </Animated.View>
   );
@@ -175,13 +156,7 @@ const s = StyleSheet.create({
   seal: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO, backgroundColor: NAVY },
   mark: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO },
   content: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
-  crest: {
-    backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 30,
-    borderWidth: 3, borderColor: GOLD,
-  },
+  crest: { alignItems: 'center', justifyContent: 'center', marginBottom: 32 },
   name: { color: '#FFFFFF', fontWeight: '800', textAlign: 'center', letterSpacing: -0.6 },
   sub: { color: '#C9D4E5', fontWeight: '600', textAlign: 'center', marginTop: 8, letterSpacing: -0.2 },
-  place: { color: '#8193AD', fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 6, letterSpacing: 0.4 },
-  line: { width: 120, height: 3, borderRadius: 2, backgroundColor: GOLD, marginTop: 28 },
-  tag: { color: GOLD, fontSize: 12, fontWeight: '700', letterSpacing: 3, marginTop: 16 },
 });
