@@ -162,7 +162,7 @@ export default function PresidenteHomeScreen() {
       flex: 1, paddingHorizontal: 8, paddingVertical: isPhone ? 10 : 16,
       alignItems: 'center', justifyContent: 'center',
     },
-    cardTitle: { fontSize: isPhone ? 18 : 30, fontWeight: '800', letterSpacing: -0.5, textAlign: 'center' },
+    cardTitle: { fontSize: isPhone ? 18 : 30, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, textAlign: 'center' },
     liveBadge: {
       position: 'absolute', top: 8, right: 8,
       paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, zIndex: 1,

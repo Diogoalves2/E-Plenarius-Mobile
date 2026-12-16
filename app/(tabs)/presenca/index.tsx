@@ -13,6 +13,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { apiFetch } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 interface Presence { userId: string; confirmedAt: string; }
 
@@ -37,7 +38,7 @@ export default function PresencaScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     content: { flex: 1, padding: 20, gap: 16 },
     userCard: {
       backgroundColor: C.card, borderRadius: 16, padding: 16,

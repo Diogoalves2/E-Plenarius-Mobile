@@ -7,6 +7,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { API_URL } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 // Leitor de PDF do painel (pdf.js): o documento abre aqui mesmo, sem sair do app.
 const FRONTEND_URL = process.env.EXPO_PUBLIC_FRONTEND_URL ?? 'https://e-plenarius-frontend.vercel.app';
@@ -32,7 +33,7 @@ export default function LeitorPdfScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.4, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.4, flexShrink: 1 },
     body: { flex: 1, backgroundColor: '#E9EDF2' },
     overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#E9EDF2' },
     msg: { color: '#475569', fontSize: 15, textAlign: 'center', paddingHorizontal: 24 },

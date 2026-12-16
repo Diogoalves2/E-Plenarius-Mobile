@@ -12,6 +12,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { apiFetch } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 interface Presence {
   userId: string;
@@ -37,7 +38,7 @@ export default function QuorumScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     refreshBtn: {
       backgroundColor: C.card, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8,

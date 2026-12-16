@@ -13,6 +13,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { apiFetch, API_URL } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
 import { useIsPhone } from '@/hooks/useIsPhone';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 const WS_URL = API_URL.replace(/\/api\/?$/, '');
 const MEDIA_BASE = WS_URL;
@@ -58,7 +59,7 @@ export default function ExpedienteScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.bg,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.3, flex: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.3, flex: 1 },
     scroll: { padding: isPhone ? 12 : 16, gap: isPhone ? 12 : 16 },
     sectionsRow: { flexDirection: isPhone ? 'column' : 'row', gap: isPhone ? 12 : 14 },
     ativoCard: {

@@ -11,6 +11,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { apiFetch } from '@/lib/api';
 import { leitorHref } from '@/lib/leitor';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 interface Regimento {
   id: string;
@@ -44,7 +45,7 @@ export default function RegimentoScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
     emptyTitle: { color: C.text, fontSize: 22, fontWeight: '700', textAlign: 'center' },
     emptyText: { color: C.textMuted, fontSize: 22, textAlign: 'center', lineHeight: 30 },

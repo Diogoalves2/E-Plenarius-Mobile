@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SplashIntro } from '@/components/SplashIntro';
 import * as Updates from 'expo-updates';
+import { useBrandFonts } from '@/lib/fonts';
 
 function RootGuard() {
   const { user, loading, chamberSlug } = useAuth();
@@ -69,6 +70,7 @@ function useApplyUpdateOnLaunch() {
 
 export default function RootLayout() {
   useApplyUpdateOnLaunch();
+  useBrandFonts(); // começa a carregar a Inter já na abertura (títulos das telas)
   return (
     <AuthProvider>
       <ThemeProvider>

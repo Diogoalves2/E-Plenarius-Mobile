@@ -14,6 +14,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { useTheme } from '@/contexts/ThemeContext';
 import { apiFetch, API_URL } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 const WS_URL = API_URL.replace(/\/api\/?$/, '');
 const MEDIA_BASE = WS_URL;
@@ -115,7 +116,7 @@ export default function PresidenteExpedienteScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     convidadoHeaderBtn: {
       backgroundColor: GUEST_COLOR + '20', borderRadius: 12,

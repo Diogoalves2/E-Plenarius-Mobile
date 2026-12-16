@@ -11,6 +11,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { Avatar } from '@/components/Avatar';
 import { apiFetch } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 const ROLE_LABEL: Record<string, string> = {
   vice_presidente: 'Vice-presidente',
@@ -46,7 +47,7 @@ export default function PerfilScreen() {
       paddingHorizontal: 16, paddingVertical: 14,
       borderBottomWidth: 1, borderBottomColor: C.border,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '700', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     scroll: { padding: 20, gap: 20, alignItems: 'center' },
     avatarWrap: { alignItems: 'center', gap: 8, paddingTop: 8 },

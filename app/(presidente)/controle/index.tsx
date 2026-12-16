@@ -11,6 +11,7 @@ import { useVotingSocket } from '@/hooks/useVotingSocket';
 import { useTheme } from '@/contexts/ThemeContext';
 import { apiFetch } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
+import { BRAND_FONTS } from '@/lib/fonts';
 
 const COLOR_SIM     = '#22c55e';
 const COLOR_NAO     = '#ef4444';
@@ -64,7 +65,7 @@ export default function ControleScreen() {
       borderBottomWidth: 1, borderBottomColor: C.border,
       backgroundColor: C.surface,
     },
-    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
+    headerTitle: { color: C.text, fontSize: isPhone ? 18 : 28, fontFamily: BRAND_FONTS.black, fontWeight: 'normal', letterSpacing: -0.5, flexShrink: 1 },
     headerSub: { color: C.textMuted, fontSize: isPhone ? 14 : 18, marginTop: 1 },
     connBadge: {
       flexDirection: 'row', alignItems: 'center', gap: 6,

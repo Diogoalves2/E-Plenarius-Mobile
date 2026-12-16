@@ -175,7 +175,7 @@ export default function HomeScreen() {
       alignItems: 'center', justifyContent: 'center',
     },
     cardTitle: {
-      fontSize: isPhone ? 18 : 30, fontWeight: '800',
+      fontSize: isPhone ? 18 : 30, fontFamily: BRAND_FONTS.black, fontWeight: 'normal',
       letterSpacing: -0.5, textAlign: 'center',
     },
     liveBadge: {
