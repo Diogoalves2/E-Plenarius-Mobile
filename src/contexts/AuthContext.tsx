@@ -167,6 +167,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     try { await apiFetch('/sessions/leave', { method: 'DELETE' }); } catch {}
+    // Encerra a conta no servidor: revoga o refresh token e marca o tablet como desconectado
+    try {
+      const refreshToken = await SecureStore.getItemAsync('refresh_token');
+      await apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify(refreshToken ? { refreshToken } : {}) });
+    } catch {}
     await SecureStore.deleteItemAsync('access_token');
     await SecureStore.deleteItemAsync('refresh_token');
     await SecureStore.deleteItemAsync('user_data');
