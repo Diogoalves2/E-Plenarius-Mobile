@@ -8,12 +8,13 @@ const API_BASE = API_URL.replace(/\/api$/, '');
 const CHAMBER_SLUG_KEY = 'chamber_slug';
 
 /**
- * A tela nativa de abertura (dentro do APK) é fundo branco com o selo "EP" escuro de 288dp
- * no centro. A abertura começa exatamente igual a ela — sem salto — e o selo se expande até
- * virar o fundo; então entram o brasão e o nome da Câmara.
+ * A tela nativa de abertura (APK 1.3.0+) é fundo branco com o ícone E-Plenarius de 288dp
+ * (cantos arredondados) no centro. A abertura começa exatamente igual a ela — sem salto — e
+ * o ícone se expande até virar o fundo azul; então entram o brasão e o nome da Câmara.
  */
 const NATIVE_LOGO = 288;
-const NAVY = '#001430'; // fundo do splash-icon.png
+const NAVY = '#0B2366'; // azul do ícone (assets/icon.png)
+const RADIUS = NATIVE_LOGO * 0.22; // mesmo arredondamento do splash-icon.png
 const MIN_TOTAL_MS = 2400;
 
 interface ChamberInfo {
@@ -36,7 +37,7 @@ export function SplashIntro({ onFinish }: Props) {
   // Selo nativo → fundo
   const coverScale = Math.hypot(width, height) / NATIVE_LOGO + 0.5;
   const sealScale = useRef(new Animated.Value(1)).current;
-  const markOpacity = useRef(new Animated.Value(0)).current; // logo nova surge sobre o selo nativo
+  const markOpacity = useRef(new Animated.Value(1)).current; // ícone já visível (igual à tela nativa)
   const markScale = useRef(new Animated.Value(1)).current;
   // Conteúdo
   const crestOpacity = useRef(new Animated.Value(0)).current;
@@ -70,8 +71,7 @@ export function SplashIntro({ onFinish }: Props) {
   useEffect(() => {
     const ease = Easing.bezier(0.65, 0, 0.35, 1);
     Animated.sequence([
-      Animated.timing(markOpacity, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.delay(380),
+      Animated.delay(420),
       Animated.parallel([
         Animated.timing(sealScale, { toValue: coverScale, duration: 720, easing: ease, useNativeDriver: true }),
         Animated.timing(markOpacity, { toValue: 0, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }),
@@ -117,7 +117,7 @@ export function SplashIntro({ onFinish }: Props) {
 
   return (
     <Animated.View style={[s.root, { opacity: outOpacity }]}>
-      {/* Réplica exata da tela nativa: selo EP escuro de 288dp sobre branco */}
+      {/* Réplica exata da tela nativa: ícone de 288dp sobre branco */}
       <Animated.View style={[s.seal, { transform: [{ scale: sealScale }] }]} />
       <Animated.Image
         source={require('../../assets/icon.png')}
@@ -153,8 +153,8 @@ export function SplashIntro({ onFinish }: Props) {
 
 const s = StyleSheet.create({
   root: { ...StyleSheet.absoluteFillObject, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  seal: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO, backgroundColor: NAVY },
-  mark: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO },
+  seal: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO, borderRadius: RADIUS, backgroundColor: NAVY },
+  mark: { position: 'absolute', width: NATIVE_LOGO, height: NATIVE_LOGO, borderRadius: RADIUS },
   content: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
   crest: { alignItems: 'center', justifyContent: 'center', marginBottom: 32 },
   name: { color: '#FFFFFF', fontWeight: '800', textAlign: 'center', letterSpacing: -0.6 },
