@@ -14,6 +14,8 @@ import { LIGHT_CARD } from '@/lib/cardColors';
 import { BRAND_FONTS, useBrandFonts } from '@/lib/fonts';
 import { Avatar } from '@/components/Avatar';
 import { apiFetch, API_URL } from '@/lib/api';
+import { TabletsStrip } from '@/components/TabletsStrip';
+import { useBlockBackExit } from '@/hooks/useBlockBackExit';
 
 const API_BASE = API_URL.replace(/\/api\/?$/, '');
 
@@ -53,6 +55,7 @@ interface NavCard { route: string; emoji: string; title: string; desc: string; c
 export default function PresidenteHomeScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  useBlockBackExit();
   const { colors: C, isDark } = useTheme();
   const { session } = useActiveSession();
   const { votingOpen, connected } = useVotingSocket(session?.id ?? null);
@@ -379,7 +382,8 @@ export default function PresidenteHomeScreen() {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
         {userCard}
-        <View style={{ flex: 1, padding: 20 }}>
+        <View style={{ flex: 1, padding: 20, gap: 14 }}>
+          <TabletsStrip />
           {cardsGrid}
         </View>
       </SafeAreaView>
@@ -403,6 +407,7 @@ export default function PresidenteHomeScreen() {
           </View>
           {userCard}
           <View style={s.divider} />
+          <TabletsStrip />
           {cardsGrid}
           {logoutBtn}
         </ScrollView>
@@ -410,6 +415,7 @@ export default function PresidenteHomeScreen() {
         <View style={{ flex: 1, padding: 20, gap: 20 }}>
           {userCard}
           <View style={s.divider} />
+          <TabletsStrip />
           {cardsGrid}
         </View>
       )}

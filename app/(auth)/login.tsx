@@ -8,6 +8,7 @@ import * as SecureStore from 'expo-secure-store';
 import { useAuth } from '@/contexts/AuthContext';
 import { API_URL } from '@/lib/api';
 import { AppVersionTag } from '@/components/AppVersionTag';
+import { ApkUpdateBanner } from '@/components/ApkUpdateBanner';
 
 interface Vereador {
   id: string;
@@ -241,6 +242,8 @@ export default function LoginGridScreen() {
         {!!chamber?.subtitle && <Text style={s.chamberSubtitle} numberOfLines={1}>{chamber.subtitle}</Text>}
         <Text style={s.gridSub}>Toque na sua foto para entrar</Text>
       </View>
+
+      <View style={{ marginHorizontal: 16, marginBottom: 8 }}><ApkUpdateBanner /></View>
 
       {chamber && !chamber.hasActiveSession && (
         <View style={s.warningBox}>

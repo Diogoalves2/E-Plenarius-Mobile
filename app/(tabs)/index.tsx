@@ -14,6 +14,7 @@ import { LIGHT_CARD } from '@/lib/cardColors';
 import { BRAND_FONTS, useBrandFonts } from '@/lib/fonts';
 import { apiFetch, API_URL } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
+import { useBlockBackExit } from '@/hooks/useBlockBackExit';
 
 const TYPE_LABEL: Record<string, string> = {
   ordinaria: 'Ordinária',
@@ -54,6 +55,7 @@ interface NavCard {
 
 
 export default function HomeScreen() {
+  useBlockBackExit();
   const router = useRouter();
   const { user, logout } = useAuth();
   const { colors: C, isDark } = useTheme();
