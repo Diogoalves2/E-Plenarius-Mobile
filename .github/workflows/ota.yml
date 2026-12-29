@@ -1,6 +1,10 @@
 name: App OTA
 
-# Push no master com mudança de código do app → publica atualização OTA assinada.
+# Push no master com mudança de código do app → publica atualização OTA assinada no
+# canal de TESTE (só tablets com o APK de teste recebem). Depois de conferir no tablet
+# de teste, leve para o plenário:
+#   gh workflow run ota.yml -f acao=promover
+# Hotfix direto para todos: gh workflow run ota.yml -f acao=producao
 # Os tablets baixam ao abrir o app e aplicam na abertura seguinte.
 # Mudança nativa (dependências expo-*/react-native*, app.json, certificado) é BLOQUEADA
 # pelo scripts/ota.mjs: nesse caso gere APK novo com scripts/build-apk.sh.
@@ -15,7 +19,14 @@ on:
       - 'package-lock.json'
       - 'app.json'
       - 'ota-native-lock.json'
+      - 'modules/**'
   workflow_dispatch:
+    inputs:
+      acao:
+        description: 'teste = publica no canal de teste · producao = publica para todos · promover = leva o que está no teste para todos'
+        type: choice
+        options: [teste, producao, promover]
+        default: teste
 
 permissions:
   contents: read
@@ -29,6 +40,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
+    env:
+      ACAO: ${{ github.event_name == 'workflow_dispatch' && inputs.acao || 'teste' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -41,6 +54,7 @@ jobs:
       - run: npx tsc --noEmit
 
       - name: Montar e assinar atualização
+        if: env.ACAO != 'promover'
         env:
           OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
         run: node scripts/ota.mjs build
@@ -54,14 +68,34 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$OTA_SSH_KEY" > ~/.ssh/ota_key && chmod 600 ~/.ssh/ota_key
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          . ota-out/release.env
-          ssh -i ~/.ssh/ota_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "root@$VPS_HOST" "ota $OTA_RUNTIME $OTA_UPDATE_ID" < ota-out/update.tar.gz
+          SSH="ssh -i $HOME/.ssh/ota_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ConnectionAttempts=3"
+          if [ "$ACAO" = promover ]; then
+            OTA_RUNTIME=$(node -p "require('./app.json').expo.runtimeVersion")
+            echo "OTA_RUNTIME=$OTA_RUNTIME" > promote.env
+            $SSH "root@$VPS_HOST" "promote $OTA_RUNTIME"
+          else
+            . ota-out/release.env
+            for i in 1 2 3; do
+              $SSH "root@$VPS_HOST" "ota $OTA_RUNTIME $OTA_UPDATE_ID $ACAO" < ota-out/update.tar.gz && break
+              [ "$i" = 3 ] && exit 1; echo "Nova tentativa em 20 s…"; sleep 20
+            done
+          fi
           rm -f ~/.ssh/ota_key
 
       - name: Verificar manifesto publicado
         run: |
+          if [ "$ACAO" = promover ]; then
+            . ./promote.env
+            curl -sf -H "expo-platform: android" -H "expo-runtime-version: $OTA_RUNTIME" -H "expo-channel-name: teste" \
+              https://eplenarius.2-25-152-184.sslip.io/updates/manifest -o teste.txt
+            ID=$(grep -o '"id":"[0-9a-f-]*"' teste.txt | head -1)
+            curl -sf -H "expo-platform: android" -H "expo-runtime-version: $OTA_RUNTIME" \
+              https://eplenarius.2-25-152-184.sslip.io/updates/manifest | grep -q "$ID"
+            echo "Promovida para produção: $ID (runtime $OTA_RUNTIME)"
+            exit 0
+          fi
           . ota-out/release.env
-          curl -sf -H "expo-platform: android" -H "expo-runtime-version: $OTA_RUNTIME" \
+          CH=$([ "$ACAO" = teste ] && echo teste || echo producao)
+          curl -sf -H "expo-platform: android" -H "expo-runtime-version: $OTA_RUNTIME" -H "expo-channel-name: $CH" \
             https://eplenarius.2-25-152-184.sslip.io/updates/manifest | grep -q "\"id\":\"$OTA_UPDATE_ID\""
-          echo "Publicada atualização $OTA_UPDATE_ID (runtime $OTA_RUNTIME)"
+          echo "Publicada atualização $OTA_UPDATE_ID (runtime $OTA_RUNTIME, canal $ACAO)"

@@ -12,6 +12,7 @@ import { Avatar } from '@/components/Avatar';
 import { apiFetch } from '@/lib/api';
 import { BackButton } from '@/components/BackButton';
 import { BRAND_FONTS } from '@/lib/fonts';
+import { KioskToggle } from '@/components/KioskToggle';
 
 const ROLE_LABEL: Record<string, string> = {
   vice_presidente: 'Vice-presidente',
@@ -197,6 +198,8 @@ export default function PerfilScreen() {
             <Text style={s.themeArrow}>›</Text>
           </TouchableOpacity>
         </View>
+
+        <KioskToggle />
 
         {/* ── Alterar usuário ── */}
         <View style={s.section}>

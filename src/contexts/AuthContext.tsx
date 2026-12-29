@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { apiFetch, API_URL } from '@/lib/api';
 import { authEvents } from '@/lib/auth-events';
 import { getDeviceKey, getDeviceName } from '@/lib/device';
+import { applyKioskPref, stopKiosk } from '@/lib/kiosk';
 
 interface User {
   id: string;
@@ -83,6 +84,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       finally { setLoading(false); }
     })();
   }, []);
+
+  /* Modo quiosque: fixa o app na tela enquanto houver alguém conectado (se ligado no Perfil). */
+  useEffect(() => {
+    if (loading) return;
+    if (user) applyKioskPref(); else stopKiosk();
+  }, [user?.id, loading]);
 
   /* Escuta sessões terminadas pelo backend (device-conflict, expirado). */
   useEffect(() => {

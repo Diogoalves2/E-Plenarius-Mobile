@@ -9,6 +9,9 @@
 #   bash /mnt/c/Users/Diogo\ Alves/Desktop/E-plenarius/mobile/scripts/build-apk.sh
 #
 # Resultado: APK em mobile/eplenarius.apk
+#
+# APK do canal de TESTE (recebe as atualizações OTA antes dos tablets do plenário):
+#   CHANNEL=teste bash .../scripts/build-apk.sh   → mobile/eplenarius-teste.apk
 # Tempo: ~2-3 min (com caches aquecidos), 7-10 min na primeira build.
 # ─────────────────────────────────────────────────────────────────
 set -e
@@ -22,7 +25,12 @@ NC='\033[0m'
 
 WIN_PROJECT="/mnt/c/Users/Diogo Alves/Desktop/E-plenarius/mobile"
 LINUX_BUILD="$HOME/eplenarius-mobile"
-APK_OUT="$WIN_PROJECT/eplenarius.apk"
+CHANNEL="${CHANNEL:-producao}"
+case "$CHANNEL" in
+  producao) APK_OUT="$WIN_PROJECT/eplenarius.apk" ;;
+  teste)    APK_OUT="$WIN_PROJECT/eplenarius-teste.apk" ;;
+  *) echo "CHANNEL inválido: $CHANNEL (use producao ou teste)"; exit 1 ;;
+esac
 
 export ANDROID_HOME="$HOME/Android/Sdk"
 export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
@@ -45,14 +53,28 @@ step "1/5  Sincronizando código do Windows -> Linux"
 mkdir -p "$LINUX_BUILD"
 rsync -a --delete \
   --exclude='node_modules' \
-  --exclude='android' \
-  --exclude='ios' \
+  --exclude='/android' \
+  --exclude='/ios' \
   --exclude='.expo' \
-  --exclude='eplenarius.apk' \
+  --exclude='build' \
+  --exclude='/eplenarius*.apk' \
+  --exclude='/eplenarius.rar' \
+  --exclude='/dist-ota' \
+  --exclude='/ota-out' \
   "$WIN_PROJECT/" "$LINUX_BUILD/"
 ok "Código sincronizado"
 
 cd "$LINUX_BUILD"
+
+if [ "$CHANNEL" = teste ]; then
+  # Só na cópia Linux: o app.json do repositório continua no canal de produção.
+  node -e '
+    const fs = require("fs"); const a = JSON.parse(fs.readFileSync("app.json", "utf8"));
+    a.expo.updates.requestHeaders = { ...(a.expo.updates.requestHeaders || {}), "expo-channel-name": "teste" };
+    a.expo.name = "E-Plenarius Teste";
+    fs.writeFileSync("app.json", JSON.stringify(a, null, 2));'
+  warn "Canal OTA: teste"
+fi
 
 step "2/5  npm install"
 npm install --silent --no-audit --no-fund
@@ -76,8 +98,10 @@ ok "APK copiado ($SIZE)"
 
 # Registra a "impressão digital nativa" deste APK: atualizações OTA só são publicadas
 # se forem compatíveis com ela (scripts/ota.mjs build compara com este arquivo).
-node "$WIN_PROJECT/scripts/ota.mjs" lock
-warn "Faça commit de ota-native-lock.json junto com este build."
+if [ "$CHANNEL" = producao ]; then
+  node "$WIN_PROJECT/scripts/ota.mjs" lock
+  warn "Faça commit de ota-native-lock.json junto com este build."
+fi
 
 END_TIME=$(date +%s)
 DURATION=$((END_TIME - START_TIME))

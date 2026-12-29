@@ -8,6 +8,7 @@ import { useIsPhone } from '@/hooks/useIsPhone';
 import { Avatar } from '@/components/Avatar';
 import { BackButton } from '@/components/BackButton';
 import { BRAND_FONTS } from '@/lib/fonts';
+import { KioskToggle } from '@/components/KioskToggle';
 
 const ROLE_LABEL: Record<string, string> = {
   vice_presidente: 'Vice-presidente da Câmara',
@@ -123,6 +124,8 @@ export default function PresidentePerfilScreen() {
             <Text style={s.themeArrow}>›</Text>
           </TouchableOpacity>
         </View>
+
+        <KioskToggle />
 
         <TouchableOpacity style={s.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
           <Text style={s.logoutText}>Sair da conta</Text>

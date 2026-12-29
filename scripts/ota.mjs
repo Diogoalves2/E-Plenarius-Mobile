@@ -13,8 +13,8 @@
  */
 import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +41,28 @@ function nativeFingerprint() {
   const { version, ...appNative } = app; // versão de exibição não é nativa
   if (appNative.android) { const { versionCode, ...a } = appNative.android; appNative.android = a; }
   const cert = readFileSync(join(ROOT, 'certs', 'certificate.pem'), 'utf8').replace(/\r\n/g, '\n').trim();
-  return { runtimeVersion: app.runtimeVersion, nativeHash: sha256(canonical({ nativeDeps, appNative, cert })).toString('hex') };
+  const modules = localModulesHash();
+  return { runtimeVersion: app.runtimeVersion, nativeHash: sha256(canonical({ nativeDeps, appNative, cert, modules })).toString('hex') };
+}
+
+/** Módulos nativos locais (modules/*): código Kotlin/config vai para dentro do APK. */
+function localModulesHash() {
+  const base = join(ROOT, 'modules');
+  if (!existsSync(base)) return null;
+  const files = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name === 'build' || e.name.startsWith('.')) continue;
+      const f = join(d, e.name);
+      if (e.isDirectory()) walk(f); else files.push(f);
+    }
+  };
+  walk(base);
+  const h = createHash('sha256');
+  for (const f of files.map((f) => [relative(base, f).split('\\').join('/'), f]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    h.update(f[0]).update('\0').update(readFileSync(f[1], 'utf8').replace(/\r\n/g, '\n')).update('\0');
+  }
+  return h.digest('hex');
 }
 
 /** JSON com chaves ordenadas em todos os níveis (hash estável entre máquinas). */
