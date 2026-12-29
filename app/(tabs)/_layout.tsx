@@ -4,6 +4,7 @@ import { C } from '@/lib/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveSession } from '@/hooks/useActiveSession';
 import { apiFetch } from '@/lib/api';
+import { useHeartbeat } from '@/hooks/useHeartbeat';
 
 function useAutoPresence() {
   const { user } = useAuth();
@@ -20,6 +21,7 @@ function useAutoPresence() {
 
 export default function TabsLayout() {
   useAutoPresence();
+  useHeartbeat();
 
   return (
     <Stack
