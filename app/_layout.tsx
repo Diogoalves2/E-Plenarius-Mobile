@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SplashIntro } from '@/components/SplashIntro';
 import * as Updates from 'expo-updates';
 import { useBrandFonts } from '@/lib/fonts';
+import { usePresidingRoute } from '@/hooks/usePresidingRoute';
 
 function RootGuard() {
   const { user, loading, chamberSlug } = useAuth();
@@ -14,6 +15,7 @@ function RootGuard() {
   const segments = useSegments();
   const router = useRouter();
   const [splashDone, setSplashDone] = useState(false);
+  usePresidingRoute();
 
   useEffect(() => {
     if (!splashDone || loading) return;
